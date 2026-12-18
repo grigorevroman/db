@@ -27,9 +27,8 @@ $config = [
 ];
 
 try {
-    $db = DB::create($config)
-        ->connect()
-        ->get();
-} catch (Exception $e) {
-    echo 'Ошибка: ' . $e->getMessage();
+    $db = DB::create($config)->connect()->get();
+	var_dump($db);
+} catch (Throwable $e) {
+    echo $e->getMessage();
 }
