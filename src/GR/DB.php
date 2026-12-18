@@ -25,61 +25,61 @@ class DB
 
     public function __construct(array $dbConf)
     {
-            if (empty($dbConf)) {
-                    throw new \Exception(self::E_ELEMENTS_MISSING);
+        if (empty($dbConf)) {
+            throw new \Exception(self::E_ELEMENTS_MISSING);
+        }
+        foreach (self::REQUIRED_KEYS as $val) {
+            if (!array_key_exists($val, $dbConf)) {
+                throw new \Exception(sprintf(self::E_KEY_MISSING, $val));
             }
-            foreach (self::REQUIRED_KEYS as $val) {
-                    if (!array_key_exists($val, $dbConf)) {
-                            throw new \Exception(sprintf(self::E_KEY_MISSING, $val));
-                    }
-                    if (!is_string($dbConf[$val])) {
-                            throw new \Exception(sprintf(self::E_VAL_NOT_STR, $val));
-                    }
-                    if ($val === 'pass' && $dbConf[$val] === '') {
-                            continue;
-                    }
-                    if ($dbConf[$val] === '') {
-                            throw new \Exception(sprintf(self::E_VAL_MISSING, $val));
-                    }
-                    if ($val === 'driver' && !in_array($dbConf[$val], self::ALLOWED_DRIVERS, true)) {
-                            throw new \Exception(sprintf(self::E_DRIVER_UNKNOWN, $dbConf[$val]));
-                    }
+            if (!is_string($dbConf[$val])) {
+                throw new \Exception(sprintf(self::E_VAL_NOT_STR, $val));
             }
-            $this->driver = $dbConf['driver'];
-            $this->host   = $dbConf['host'];
-            $this->name   = $dbConf['name'];
-            $this->user   = $dbConf['user'];
-            $this->pass   = $dbConf['pass'];
+            if ($val === 'pass' && $dbConf[$val] === '') {
+                continue;
+            }
+            if ($dbConf[$val] === '') {
+                throw new \Exception(sprintf(self::E_VAL_MISSING, $val));
+            }
+            if ($val === 'driver' && !in_array($dbConf[$val], self::ALLOWED_DRIVERS, true)) {
+                throw new \Exception(sprintf(self::E_DRIVER_UNKNOWN, $dbConf[$val]));
+            }
+        }
+        $this->driver = $dbConf['driver'];
+        $this->host   = $dbConf['host'];
+        $this->name   = $dbConf['name'];
+        $this->user   = $dbConf['user'];
+        $this->pass   = $dbConf['pass'];
     }
 
     public static function create(array $dbConf): static
     {
-            return new static($dbConf);
+        return new static($dbConf);
     }
 
     public function connect(): static
     {
-            if (is_null($this->pdo)) {
-                    $dsn = $this->driver . ':host=' . $this->host . ';dbname=' . $this->name;
-                    try {
-                            $this->pdo = new \PDO(
-                                    $dsn,
-                                    $this->user,
-                                    $this->pass,
-                                    [\PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION]
-                            );
-                    } catch (\PDOException $e) {
-                            throw new \Exception(sprintf(self::E_CONNECT_FAILED, $e->getMessage()));
-                    }
+        if (is_null($this->pdo)) {
+            $dsn = $this->driver . ':host=' . $this->host . ';dbname=' . $this->name;
+            try {
+                $this->pdo = new \PDO(
+                    $dsn,
+                    $this->user,
+                    $this->pass,
+                    [\PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION]
+                );
+            } catch (\PDOException $e) {
+                throw new \Exception(sprintf(self::E_CONNECT_FAILED, $e->getMessage()));
             }
-            return $this;
+        }
+        return $this;
     }
 
     public function get(): \PDO
     {
-            if (is_null($this->pdo)) {
-                    throw new \Exception(self::E_CONNECT_MISSING);
-            }
-            return $this->pdo;
+        if (is_null($this->pdo)) {
+            throw new \Exception(self::E_CONNECT_MISSING);
+        }
+        return $this->pdo;
     }
 }
