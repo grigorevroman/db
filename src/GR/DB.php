@@ -25,26 +25,7 @@ class DB
 
     public function __construct(array $dbConf)
     {
-        if (empty($dbConf)) {
-            throw new \Exception(self::E_ELEMENTS_MISSING);
-        }
-        foreach (self::REQUIRED_KEYS as $val) {
-            if (!array_key_exists($val, $dbConf)) {
-                throw new \Exception(sprintf(self::E_KEY_MISSING, $val));
-            }
-            if (!is_string($dbConf[$val])) {
-                throw new \Exception(sprintf(self::E_VAL_NOT_STR, $val));
-            }
-            if ($val === 'pass' && $dbConf[$val] === '') {
-                continue;
-            }
-            if ($dbConf[$val] === '') {
-                throw new \Exception(sprintf(self::E_VAL_MISSING, $val));
-            }
-            if ($val === 'driver' && !in_array($dbConf[$val], self::ALLOWED_DRIVERS, true)) {
-                throw new \Exception(sprintf(self::E_DRIVER_UNKNOWN, $dbConf[$val]));
-            }
-        }
+        $this->validate($dbConf);
         $this->driver = $dbConf['driver'];
         $this->host   = $dbConf['host'];
         $this->name   = $dbConf['name'];
@@ -81,5 +62,29 @@ class DB
             throw new \Exception(self::E_CONNECT_MISSING);
         }
         return $this->pdo;
+    }
+    
+    private function validate(array $dbConf): void
+    {
+        if (empty($dbConf)) {
+            throw new \Exception(self::E_ELEMENTS_MISSING);
+        }
+        foreach (self::REQUIRED_KEYS as $val) {
+            if (!array_key_exists($val, $dbConf)) {
+                throw new \Exception(sprintf(self::E_KEY_MISSING, $val));
+            }
+            if (!is_string($dbConf[$val])) {
+                throw new \Exception(sprintf(self::E_VAL_NOT_STR, $val));
+            }
+            if ($val === 'pass' && $dbConf[$val] === '') {
+                continue;
+            }
+            if ($dbConf[$val] === '') {
+                throw new \Exception(sprintf(self::E_VAL_MISSING, $val));
+            }
+            if ($val === 'driver' && !in_array($dbConf[$val], self::ALLOWED_DRIVERS, true)) {
+                throw new \Exception(sprintf(self::E_DRIVER_UNKNOWN, $dbConf[$val]));
+            }
+        }        
     }
 }
