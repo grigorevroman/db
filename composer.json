@@ -1,6 +1,5 @@
 {
     "name": "gr/db",
-    "type": "library",
     "require": {
         "php": ">=8.1"
     },
