@@ -28,8 +28,8 @@ $config = [
 
 try {
     $db = DB::create($config)
-      ->connect()
-      ->get();
+        ->connect()
+        ->get();
 } catch (Exception $e) {
     echo 'Ошибка: ' . $e->getMessage();
 }
