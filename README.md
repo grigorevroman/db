@@ -28,7 +28,7 @@ $config = [
 
 try {
     $db = DB::create($config)->connect()->get();
-	var_dump($db);
+    var_dump($db);
 } catch (Throwable $e) {
     echo $e->getMessage();
 }
